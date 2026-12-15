@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "io.github.parkerrdev.christmas",
   "name": "Christmas Mode",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "ParkerrDev",
   "license": "MIT",
-  "description": "Snow settles on your windows and shakes loose when you move them. Keep your own theme or switch to Christmas Hearth with a looping fireplace.",
+  "description": "Snow settles on your windows and shakes loose when you move them. Keep your own theme or switch to the Christmas theme with a live fireplace wallpaper.",
   "kinds": ["bar-widget", "service"],
   "entryPoints": {"barWidget": "Snowflake.qml", "service": "Service.qml"},
   "barWidget": {

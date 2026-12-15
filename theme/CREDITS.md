@@ -1,5 +1,7 @@
-# Christmas Hearth
+# Christmas wallpaper
 
-[**Misty Christmas**](https://commons.wikimedia.org/wiki/File:Misty_Christmas._-_Flickr_-_simon_berger.jpg) by Simon Berger, [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Cropped the white print border and resized for the desktop.
+The fireplace video and still come from [Cozy Christmas Fireplace 4K, Crackling Fire, Snowy Forest and Magical Winter Ambience (12 Hours)](https://www.youtube.com/watch?v=yl_13HTUqIg).
 
-[**Mount Rainier Holiday Hearth**](https://commons.wikimedia.org/wiki/File:Mount_Rainier_Holiday_Hearth.webm) by Mount Rainier National Park, National Park Service, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The second wallpaper is a still from the fireplace recording. The matching loop uses a 17-second excerpt starting at 13:11, muted, crossfaded and encoded at 24 fps.
+The silent H.264 loop uses 530 frames at 30 fps, scaled from 4K to 2560 × 1440. The source excerpt starts at 00:10. Its last 24 frames blend into its first 24 frames. The 2560 × 1600 still is a centered crop from the same scene.
+
+The wallpaper appears in the preview and demo. The plugin’s MIT license covers the code and palette. The original creator retains rights to the artwork and footage.

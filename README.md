@@ -1,10 +1,10 @@
 # Christmas Mode
 
-Let snow pile up on a window. Give it a quick tug and watch the clumps fall onto the window below.
+Light the fireplace or keep your own wallpaper. Let snow pile up on a window, then give it a tug to shake the snow loose.
 
-[![Snow resting on a terminal above a Christmas market](preview.webp)](https://raw.githubusercontent.com/ParkerrDev/omarchy-christmas/master/demo/christmas.mp4)
+[![Snow resting on a terminal beside the Christmas fireplace](preview.webp)](https://raw.githubusercontent.com/ParkerrDev/omarchy-christmas/master/demo/christmas.mp4)
 
-[Watch the 12-second demo](https://raw.githubusercontent.com/ParkerrDev/omarchy-christmas/master/demo/christmas.mp4) · [Get the theme on its own](https://github.com/ParkerrDev/omarchy-christmas-hearth-theme)
+[Watch the 12-second demo](https://raw.githubusercontent.com/ParkerrDev/omarchy-christmas/master/demo/christmas.mp4) · [See the theme and wallpaper](theme/)
 
 ## Install
 
@@ -17,14 +17,16 @@ Click the snowflake in the bar. The first time you start the snow, the plugin co
 | Choose | What happens |
 | --- | --- |
 | **Snow only** | Snow falls over your desktop. Move the pointer to stir it. |
-| **Christmas theme + snow** | Switch to Christmas Hearth and start the snow. Use `omarchy theme bg next` to go from the market to the fireplace. |
+| **Christmas theme + snow** | Start the snow and switch to the Christmas colors and live fireplace. |
 | **Off** | Stop the snow. This is the default on a fresh install. |
 
 Right-click to toggle snow on or turn the effect off. The shell remembers your last choice. Snow stays out of the bar, lets clicks through and hides on screens with a fullscreen app. After three idle minutes, frost starts to grow in the corners.
 
-When you leave **Christmas theme + snow**, the plugin restores the previous theme if its own selection is still active. A theme you pick yourself takes priority. Omarchy handles the background when it applies a theme.
+When you leave **Christmas theme + snow**, the plugin restores the previous theme if its own selection is still active. If Christmas was already active, the plugin brings back the wallpaper it replaced. A theme you pick yourself takes priority.
 
-The first time you choose the Christmas theme, the plugin copies the bundled [palette and backgrounds](theme/) to `~/.config/omarchy/themes/christmas-hearth/`. It reuses an existing Christmas Hearth installation and leaves other themes untouched. If that name belongs to a different theme, **Snow only** still works.
+The plugin installs the [Christmas theme](theme/) in `~/.config/omarchy/themes/christmas/`. It adds the loop to an existing matching palette and leaves your files intact. If a different theme uses that name, **Snow only** still works.
+
+The silent video and a matching still come with the plugin. Omarchy plays the video locally, with no downloads or extra wallpaper service. Use the background picker to switch to the still.
 
 ## Settings
 
@@ -96,10 +98,10 @@ omarchy plugin disable io.github.parkerrdev.christmas
 omarchy plugin remove io.github.parkerrdev.christmas
 ```
 
-Christmas Hearth stays in the theme picker. To remove it, switch to another theme and run `omarchy theme remove christmas-hearth`. The optional settings, cached build in `$XDG_CACHE_HOME/omarchy-christmas` (normally `~/.cache/omarchy-christmas`) and choice in `~/.local/state/omarchy/christmas-mode.json` stay on disk.
+Christmas stays in the theme picker. If the plugin created the theme and you want to delete it, switch to another theme and run `omarchy theme remove christmas`. This deletes the whole theme folder, including any edits. The optional settings, cached build in `$XDG_CACHE_HOME/omarchy-christmas` (normally `~/.cache/omarchy-christmas`) and choice in `~/.local/state/omarchy/christmas-mode.json` stay on disk.
 
 ## Development
 
 Run `tests/check` on Omarchy to validate the plugin, build the renderer and check mode switching, window physics, rendering and translations. After editing the frost shader, run `snow/shaders/build` with qt6-shadertools installed. The [demo files](demo/) include the terminal card and window movement.
 
-[MIT license](LICENSE). See [snow credits](snow/NOTICE) for the MIT-licensed work from omarchy-flurry and Frostline, and [artwork credits](theme/CREDITS.md) for the photograph and fireplace footage.
+[MIT license](LICENSE). See [snow credits](snow/NOTICE) for the MIT-licensed work from omarchy-flurry and Frostline, and [artwork credits](theme/CREDITS.md) for the fireplace video and still.

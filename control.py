@@ -9,10 +9,15 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SLUG = "christmas-hearth"
+SLUG = "christmas"
+SOURCE = ROOT / "theme"
+MOVIE = Path("backgrounds/1-live-fireplace.mp4")
 THEME = Path.home() / ".config/omarchy/themes" / SLUG
 STATE = Path.home() / ".local/state/omarchy"
 CHOICE = STATE / "christmas-mode.json"
+BACKGROUND = STATE / "current/background"
+LIVE = THEME / MOVIE
+STAGED = STATE / "current/theme" / MOVIE
 
 
 def theme_field(key):
@@ -35,37 +40,53 @@ def save(choice):
 
 
 def install_theme():
-    # Never replace an existing theme or import executable configuration.
-    source = ROOT / "theme"
+    palette = THEME / "colors.toml"
+    backgrounds = THEME / "backgrounds"
     if THEME.exists() or THEME.is_symlink():
-        palette = THEME / "colors.toml"
         if (
             THEME.is_symlink()
+            or backgrounds.is_symlink()
+            or palette.is_symlink()
             or not palette.is_file()
-            or palette.read_text().partition("\n")[0]
-            != "# Christmas Hearth, io.github.parkerrdev.christmas"
+            or not (
+                (THEME / ".christmas-mode").is_file()
+                or palette.read_bytes() == (SOURCE / "colors.toml").read_bytes()
+            )
         ):
             raise ValueError(f"Different theme already installed at {THEME}")
+        if LIVE.is_symlink():
+            raise ValueError(f"Unexpected link at {LIVE}")
+        if not LIVE.is_file():
+            backgrounds.mkdir(exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=backgrounds) as staging:
+                movie = Path(staging) / MOVIE.name
+                shutil.copyfile(SOURCE / MOVIE, movie)
+                LIVE.hardlink_to(movie)
         return
+
     THEME.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=THEME.parent) as staging:
         target = Path(staging) / SLUG
-        target.mkdir()
-        for file in source.rglob("*"):
-            if not file.is_file():
-                continue
-            relative = file.relative_to(source)
-            if relative.parts[0] == "backgrounds" and file.suffix in (".jpg", ".mp4"):
-                (target / relative.parent).mkdir(parents=True, exist_ok=True)
-            elif str(relative) not in (
-                "colors.toml",
-                "CREDITS.md",
-                "LICENSE",
-                "preview.png",
-            ):
-                continue
-            shutil.copyfile(file, target / relative)
+        (target / "backgrounds").mkdir(parents=True)
+        for file in (
+            "colors.toml",
+            "CREDITS.md",
+            "LICENSE",
+            MOVIE,
+            "backgrounds/live-fireplace.jpg",
+        ):
+            shutil.copyfile(SOURCE / file, target / file)
+        (target / ".christmas-mode").touch()
         target.rename(THEME)
+
+
+def set_background(path):
+    subprocess.run(
+        ["omarchy", "theme", "bg", "set", path],
+        check=True,
+        stdout=sys.stderr,
+        timeout=15,
+    )
 
 
 def set_theme(name):
@@ -88,26 +109,43 @@ def choose(mode):
         raise ValueError("Expected off, snow or christmas")
     previous = read_choice()
     current = theme_field("name")
-    # Choosing another theme and then coming back is a new user decision.
-    owns = current == SLUG and previous.get("generation") == theme_field("generation")
+    owns = (
+        current in (SLUG, "christmas-hearth")
+        and previous.get("mode") == "christmas"
+        and previous.get("generation") == theme_field("generation")
+    )
     choice = {"mode": mode}
+    wallpaper = None
     if mode == "christmas":
+        if not current:
+            raise ValueError("Select an Omarchy theme first")
+        install_theme()
+        if owns:
+            choice.update(previous)
         if current != SLUG:
-            if not current:
-                raise ValueError("Select an Omarchy theme first")
-            install_theme()
             set_theme(SLUG)
-            choice.update(restore=current, generation=theme_field("generation"))
-        elif owns:
-            choice.update(
-                restore=previous.get("restore"), generation=previous["generation"]
-            )
+            choice["restore"] = previous.get("restore") if owns else current
+        choice["generation"] = theme_field("generation")
+        background = BACKGROUND.resolve()
+        if background not in (STAGED, LIVE):
+            if current == SLUG and not choice.get("restore") and background.is_file():
+                choice["background"] = str(background)
+            # The background picker cycles staged paths. An already active
+            # theme only gets its new video staged on the next theme switch.
+            wallpaper = STAGED if STAGED.is_file() else LIVE
     elif owns and previous.get("restore"):
-        # A deleted theme must not make it impossible to stop snow.
+        # Save first so a deleted theme cannot prevent switching off the snow.
         save(choice)
         set_theme(previous["restore"])
         return
+    elif owns and previous.get("background") and BACKGROUND.resolve() in (STAGED, LIVE):
+        path = Path(previous["background"])
+        if path.is_file():
+            wallpaper = path
+
     save(choice)
+    if wallpaper:
+        set_background(wallpaper)
 
 
 if __name__ == "__main__":

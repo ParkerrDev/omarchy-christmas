@@ -2,7 +2,6 @@
 
 import os
 import signal
-import sys
 
 tree = [
     "       *       ",
@@ -46,7 +45,7 @@ def draw(*_):
                 print(f"\033[38;5;{colors[a]}m▀\033[0m", end="")
             else:
                 print(f"\033[38;5;{colors[a]};48;5;{colors[b]}m▀\033[0m", end="")
-    title = "Christmas Hearth" if "theme" in sys.argv else "Christmas Mode"
+    title = "Christmas Mode"
     center(9, len(title))
     print(f"\033[1m{title}\033[0m", end="")
     center(10, 11)
@@ -55,4 +54,4 @@ def draw(*_):
 
 signal.signal(signal.SIGWINCH, draw)
 draw()
-sys.stdin.readline()
+input()
