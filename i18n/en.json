@@ -1,0 +1,7 @@
+{
+  "snow": "Snow only",
+  "christmas": "Christmas theme + snow",
+  "off": "Off",
+  "busy": "Preparing Christmas Mode…",
+  "error": "Could not start or switch modes. Check the build tools and theme folder."
+}

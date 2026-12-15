@@ -1,0 +1,20 @@
+Christmas snow includes work adapted from two MIT licensed projects. Their
+license texts, with their copyright notices, are in LICENSES/.
+
+omarchy-flurry, Copyright (c) 2026 Saman Shirdel, MIT License
+  https://github.com/itscallssh/omarchy-flurry
+  LICENSES/omarchy-flurry.txt
+  Adapted: the Quickshell layer setup (a click-through Top layer per screen
+  that ignores exclusive zones and keeps out of the reserved bar area), the
+  fullscreen check, reading window rectangles from Hyprland's toplevels, and
+  reading the pointer and focused window from Hyprland's socket with a
+  "[[BATCH]]j/cursorpos;j/activewindow" request.
+
+Frostline, Copyright (c) 2026 Yorben Vander Sleyen, MIT License
+  https://github.com/Yvsleyen00941/Frostline
+  LICENSES/Frostline.txt
+  Adapted: the corner frost shader (shaders/frost.frag). The depth
+  layers, wind gusts and overhangs were inspired by Frostline.
+
+Koi inspired the falling clumps. Festivitas inspired the settings and
+pointer repulsion.

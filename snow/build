@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+cd "$(dirname "$(realpath "$0")")"
+pkg-config --atleast-version=6.10 Qt6Quick
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/omarchy-christmas
+mkdir -p "$cache"
+version=$(pkg-config --modversion Qt6Quick)
+digest=$(sha256sum build Field.qml native/{*.h,snowfall.cpp,qmldir} | sha256sum)
+out="$cache/$version-${digest%% *}"
+exec 9>"$cache/build.lock"
+flock 9
+if [[ ! -f $out/native/libsnowfall.so ]]; then
+  tmp=$(mktemp -d "$cache/build.XXXXXXXX")
+  trap 'rm -rf "$tmp"' EXIT
+  mkdir "$tmp/native"
+  cp Field.qml "$tmp/"
+  cp native/qmldir "$tmp/native/"
+  read -ra flags <<<"$(pkg-config --cflags Qt6Quick)"
+  read -ra libs <<<"$(pkg-config --libs Qt6Quick)"
+  "$(pkg-config --variable=libexecdir Qt6Core)/moc" "${flags[@]}" native/snowfall.cpp -o "$tmp/snowfall.moc"
+  nice -n 10 g++ -std=c++20 -O3 -fPIC -shared -Wall -Wextra -Wpedantic -I"$tmp" "${flags[@]}" \
+    native/snowfall.cpp -o "$tmp/native/libsnowfall.so" "${libs[@]}"
+  mv -T "$tmp" "$out"
+fi
+printf '%s\n' "$out/Field.qml"

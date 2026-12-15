@@ -1,0 +1,35 @@
+# Christmas Hearth, io.github.parkerrdev.christmas
+mode = "dark"
+
+accent = "#c8434f"
+selection = "#3d2c27"
+muted = "#6b5a4e"
+
+background = "#1b1512"
+dark_background = "#15100e"
+darker_background = "#0f0b09"
+lighter_background = "#2a211c"
+
+foreground = "#efe3c8"
+dark_foreground = "#a8977d"
+light_foreground = "#f5ead4"
+bright_foreground = "#fbf3e2"
+
+red = "#c8434f"
+yellow = "#d9a945"
+orange = "#d27a3e"
+green = "#4f9469"
+cyan = "#6ea394"
+blue = "#7d9cb6"
+magenta = "#b56b8a"
+brown = "#8a5a3b"
+
+bright_red = "#e0606a"
+bright_yellow = "#ecc66a"
+bright_green = "#6fb586"
+bright_cyan = "#8fc0b2"
+bright_blue = "#9bbad3"
+bright_magenta = "#cf8eaa"
+
+hyprland_active_border = "rgba(c8434fee) rgba(3f8a5cee) 45deg"
+hyprland_inactive_border = "rgba(3d2e27aa)"

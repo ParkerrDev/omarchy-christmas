@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+omarchy plugin validate .
+python3 -B -m unittest discover -s tests
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+langs = Path("/usr/share/omarchy/default/i18n/locales.json")
+required = set(json.loads(langs.read_text()))
+catalogs = {file.stem: json.loads(file.read_text()) for file in Path("i18n").glob("*.json")}
+missing = required - catalogs.keys()
+if missing:
+    raise SystemExit(f"Missing translations in {missing}")
+for lang, catalog in catalogs.items():
+    if catalog.keys() != catalogs["en"].keys() or any(
+        not isinstance(text, str) or not text.strip() or "<" in text or ">" in text
+        for text in catalog.values()
+    ):
+        raise SystemExit(f"Check the menu labels in {lang}")
+print(f"{len(catalogs)} language catalogs checked")
+PY
+
+g++ -std=c++20 -Wall -Wextra -Wpedantic -O2 snow/native/test.cpp -o "$tmp/physics"
+"$tmp/physics"
+export XDG_CACHE_HOME="$tmp/cache"
+entry=$(snow/build)
+test -s "$entry"
+test -s "$(dirname "$entry")/native/libsnowfall.so"
+test "$entry" = "$(snow/build)"
+
+if command -v shellcheck >/dev/null; then
+  shellcheck tests/check snow/build snow/shaders/build
+fi
+ln -s /usr/share/omarchy/shell "$tmp/qs"
+# Field needs the native module. Quickshell creates SnowScreen's PanelWindow
+# at runtime, so exercise those two components in a running shell.
+/usr/lib/qt6/bin/qmllint -I "$tmp" -I /usr/share/omarchy/shell ./*.qml snow/Storm.qml
