@@ -1,8 +1,8 @@
 # Christmas Mode
 
-Light the fireplace or keep your own wallpaper. Let snow pile up on a window, then give it a tug to shake the snow loose.
+Let snow settle on a window, then give it a tug to shake the clumps loose. Keep your wallpaper or light the fireplace with the Christmas theme.
 
-[![Snow resting on a terminal beside the Christmas fireplace](preview.webp)](https://raw.githubusercontent.com/ParkerrDev/omarchy-christmas/master/demo/christmas.mp4)
+[![Snow falls from a moving terminal beside a fireplace and a snowy window](docs/demo.webp)](https://raw.githubusercontent.com/ParkerrDev/omarchy-christmas/master/demo/christmas.mp4)
 
 [Watch the 12-second demo](https://raw.githubusercontent.com/ParkerrDev/omarchy-christmas/master/demo/christmas.mp4) · [See the theme and wallpaper](theme/)
 
