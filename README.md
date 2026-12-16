@@ -1,18 +1,21 @@
 # Christmas Mode
 
-Let snow settle on a window, then give it a tug to shake the clumps loose. Keep your wallpaper or light the fireplace with the Christmas theme.
-
-[![Snow falls from a moving terminal beside a fireplace and a snowy window](docs/demo.webp)](https://raw.githubusercontent.com/ParkerrDev/omarchy-christmas/master/demo/christmas.mp4)
+Snow settles on your windows and falls off when you move them. Keep your wallpaper or switch on the live fireplace.
 
 [Watch the 12-second demo](https://raw.githubusercontent.com/ParkerrDev/omarchy-christmas/master/demo/christmas.mp4) · [See the theme and wallpaper](theme/)
 
-## Install
+[![Snow resting on a terminal beside the Christmas fireplace](preview.webp)](https://raw.githubusercontent.com/ParkerrDev/omarchy-christmas/master/demo/christmas.mp4)
+
+<a name="install"></a>
 
 ```sh
 omarchy plugin add https://github.com/ParkerrDev/omarchy-christmas.git --enable
 ```
 
 Click the snowflake in the bar. The first time you start the snow, the plugin compiles its renderer locally. The hourglass disappears when it's ready.
+
+<details>
+<summary><a name="snow-theme-and-fireplace"></a><b>Snow, theme and fireplace</b></summary>
 
 | Choose | What happens |
 | --- | --- |
@@ -28,7 +31,10 @@ The plugin installs the [Christmas theme](theme/) in `~/.config/omarchy/themes/c
 
 The silent video and a matching still come with the plugin. Omarchy plays the video locally, with no downloads or extra wallpaper service. Use the background picker to switch to the still.
 
-## Settings
+</details>
+
+<details>
+<summary><a name="settings"></a><b>Settings</b></summary>
 
 To change the snowfall, create `~/.config/omarchy-christmas/settings.json`. Save edits while snow is falling. If you create the folder for the first time, switch the snow off and back on.
 
@@ -81,7 +87,10 @@ omarchy-shell io.github.parkerrdev.christmas set off
 omarchy-shell io.github.parkerrdev.christmas status
 ```
 
-## Dependencies
+</details>
+
+<details>
+<summary><a name="dependencies"></a><b>Dependencies</b></summary>
 
 Tested on Omarchy 4.6 with Hyprland, Omarchy Shell, Quickshell and hardware-accelerated Qt Quick. The renderer builds from the included C++20 source. It needs GCC, pkgconf, qt6-base and qt6-declarative (Qt 6.10 or newer). The plugin also uses Python 3, Bash, coreutils, util-linux and libnotify. Omarchy handles video playback through OWE.
 
@@ -89,7 +98,10 @@ The service runs in the shell process. It reads pointer position, window geometr
 
 If the hourglass turns into a warning, run `bash ~/.config/omarchy/plugins/io.github.parkerrdev.christmas/snow/build` in a terminal to see compiler errors. If only the Christmas theme fails, check the theme folder for a name conflict.
 
-## Remove
+</details>
+
+<details>
+<summary><a name="remove"></a><b>Remove</b></summary>
 
 Choose **Off** first so the plugin can restore your theme. Then run
 
@@ -100,8 +112,13 @@ omarchy plugin remove io.github.parkerrdev.christmas
 
 Christmas stays in the theme picker. If the plugin created the theme and you want to delete it, switch to another theme and run `omarchy theme remove christmas`. This deletes the whole theme folder, including any edits. The optional settings, cached build in `$XDG_CACHE_HOME/omarchy-christmas` (normally `~/.cache/omarchy-christmas`) and choice in `~/.local/state/omarchy/christmas-mode.json` stay on disk.
 
-## Development
+</details>
+
+<details>
+<summary><a name="development"></a><b>Development</b></summary>
 
 Run `tests/check` on Omarchy to validate the plugin, build the renderer and check mode switching, window physics, rendering and translations. After editing the frost shader, run `snow/shaders/build` with qt6-shadertools installed. The [demo files](demo/) include the terminal card and window movement.
 
 [MIT license](LICENSE). See [snow credits](snow/NOTICE) for the MIT-licensed work from omarchy-flurry and Frostline, and [artwork credits](theme/CREDITS.md) for the fireplace video and still.
+
+</details>
