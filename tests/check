@@ -39,4 +39,4 @@ fi
 ln -s /usr/share/omarchy/shell "$tmp/qs"
 # Field needs the native module. Quickshell creates SnowScreen's PanelWindow
 # at runtime, so exercise those two components in a running shell.
-/usr/lib/qt6/bin/qmllint -I "$tmp" -I /usr/share/omarchy/shell ./*.qml snow/Storm.qml
+/usr/lib/qt6/bin/qmllint -I "$tmp" -I /usr/share/omarchy/shell ./*.qml snow/Storm.qml snow/LightField.qml

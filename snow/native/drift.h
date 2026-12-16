@@ -24,6 +24,22 @@ struct Drift {
     }
 };
 
+constexpr size_t maxActive=24, maxLeaving=12, maxCached=96;
+constexpr size_t bankPixels=4*1024*1024; // 16 MiB of RGBA per output
+
+inline int stripWidth(float width) {
+    return clamp(int(std::ceil(clamp(width,1.f,32768.f)*1.5f)),1,6144);
+}
+
+inline int stripAbove(uint16_t peak) { return (int(peak)+7)/8+3; }
+
+inline bool reserveStrip(size_t &remaining,float width,uint16_t peak,bool ground) {
+    size_t pixels=size_t(stripWidth(width))*2*(stripAbove(peak)+(ground?0:6));
+    if (pixels>remaining) return false;
+    remaining-=pixels;
+    return true;
+}
+
 struct Strip {
     int w=0,h=0,above=0;
     std::vector<uint32_t> rgba;
@@ -34,13 +50,13 @@ struct Strip {
         if (s.profile.empty() || s.width<1) return;
         auto peak=*std::max_element(s.profile.begin(),s.profile.end());
         if (!peak) return;
-        int needed=int(std::ceil(peak*.125f))+3;
+        int needed=stripAbove(peak);
         bool reuse=prev && prev->width==s.width && prev->power==s.power && prev->radius==s.radius &&
-                   prev->profile.size()==s.profile.size() && prev->seed==s.seed && needed<=above && h==2*(above+(ground?0:6));
+                   prev->profile.size()==s.profile.size() && prev->seed==s.seed && needed==above && h==2*(above+(ground?0:6));
         if (!reuse) above=needed;
-        w=clamp(int(std::ceil(s.width*1.5f)),1,6144);
+        w=stripWidth(s.width);
         h=2*(above+(ground?0:6));
-        if (!reuse) rgba.assign(w*h,0);
+        if (!reuse) rgba=std::vector<uint32_t>(w*h);
         // A landing affects only four neighboring spline spans.
         int previous=-1;
         bool skip=false;

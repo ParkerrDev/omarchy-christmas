@@ -33,8 +33,18 @@ Item {
     return "ok"
   }
 
+  function lightField() {
+    const light = Qt.resolvedUrl("snow/LightField.qml")
+    if (fieldUrl.toString() === light.toString()) {
+      fieldUrl = ""
+      fail()
+    } else {
+      fieldUrl = light
+    }
+  }
+
   function apply() {
-    change.command = ["python3", root.directory + "control.py", pending]
+    change.command = ["timeout", "-k", "2", "85", "python3", "-IB", root.directory + "control.py", pending]
     change.running = true
   }
 
@@ -44,15 +54,15 @@ Item {
 
   Process {
     id: builder
-    command: ["bash", root.directory + "snow/build"]
+    command: ["timeout", "-k", "2", "75", "bash", root.directory + "snow/build"]
     stdout: StdioCollector { id: result; waitForEnd: true }
     onExited: function(code) {
       const path = result.text.trim()
       if (code !== 0 || !path.endsWith("/Field.qml")) {
-        root.fail()
-        return
+        root.lightField()
+      } else {
+        root.fieldUrl = "file://" + path.split("/").map(encodeURIComponent).join("/")
       }
-      root.fieldUrl = "file://" + path.split("/").map(encodeURIComponent).join("/")
       if (root.pending) root.apply()
     }
   }
@@ -70,10 +80,7 @@ Item {
     active: choice.mode !== "off" && root.fieldUrl.toString() !== "" && !root.shell?.sessionLocked
     sourceComponent: Storm {
       fieldUrl: root.fieldUrl
-      onFailed: {
-        root.fieldUrl = ""
-        root.fail()
-      }
+      onFailed: Qt.callLater(root.lightField)
     }
   }
 

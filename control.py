@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -151,5 +152,12 @@ def choose(mode):
 if __name__ == "__main__":
     STATE.mkdir(parents=True, exist_ok=True)
     with (STATE / "christmas-mode.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        for attempt in range(21):
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if attempt == 20:
+                    sys.exit("Another Christmas Mode change is still running")
+                time.sleep(0.1)
         choose(sys.argv[1])

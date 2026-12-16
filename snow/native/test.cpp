@@ -5,6 +5,12 @@
 
 int main() {
     using namespace snow;
+    size_t available=bankPixels;
+    assert(reserveStrip(available,32768,640,true));
+    assert(available==bankPixels-6144*166);
+    size_t accepted=0;
+    for (int i=0;i<10000;i++) if (reserveStrip(available,32768,640,false)) accepted++;
+    assert(accepted==2 && available==bankPixels-6144*(166+2*178));
     Bank b;
     double lost=0;
     auto spill=[&](float,float m) { lost+=m; };

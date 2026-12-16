@@ -9,7 +9,7 @@ version=$(pkg-config --modversion Qt6Quick)
 digest=$(sha256sum build Field.qml native/{*.h,snowfall.cpp,qmldir} | sha256sum)
 out="$cache/$version-${digest%% *}"
 exec 9>"$cache/build.lock"
-flock 9
+flock -w 5 9
 if [[ ! -f $out/native/libsnowfall.so ]]; then
   tmp=$(mktemp -d "$cache/build.XXXXXXXX")
   trap 'rm -rf "$tmp"' EXIT

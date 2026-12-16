@@ -118,8 +118,9 @@ class SnowField : public QQuickItem {
     std::vector<Patch> crust;
     std::vector<Shelf> ledges;
     Surface ground;
-    // A window can cross outputs. Address is kept until closewindow, and
-    // sleeping windows consume no simulation time.
+    // Keep sleeping ledges across workspace changes, with a shared upper
+    // bound. Active shelves remain owned by the outputs that display them.
+    size_t pixelsLeft=bankPixels;
     inline static QHash<QString,Shelf> cache;
     float W=0,H=0,elapsed=0,density=.5f,wind=.3f,scale=1,fall=1,catchRate=.35f;
     float cap=14, floorCap=14, pileSpeed=1, pointerForce=.6f;
@@ -326,16 +327,16 @@ class SnowField : public QQuickItem {
         bool floor=&s==&ground;
         Drift drift{s.w,s.radius,s.power,s.bank.seed,{}};
         drift.profile.reserve(s.bank.count());
-        bool visible=false;
+        uint16_t peak=0;
         for (int i=0;i<s.bank.count();++i) {
             float u=std::min(s.w,(i+.5f)*pitch);
             float d=floor?s.bank.height(i):exposedDepth(s,u);
             if (!floor && occluded(s.x+u,s.bed(u)-d*.5f,index)) d=0;
             auto level=uint16_t(clamp(d*8+.5f,0.f,640.f));
             drift.profile.push_back(level);
-            visible|=level>0;
+            peak=std::max(peak,level);
         }
-        if (visible) crust.push_back({std::move(drift),s.x,s.y,floor});
+        if (peak && reserveStrip(pixelsLeft,s.w,peak,floor)) crust.push_back({std::move(drift),s.x,s.y,floor});
     }
 
     void simulate(float dt,int left) {
@@ -405,6 +406,7 @@ public:
             vertical=vert;
             direction=(ws.toInt()>workspace.toInt()?1:-1)*(vertical?H:W);
             if (seconds>0) for (auto &s:ledges) if (!s->pinned) {
+                if (leaving.size()>=maxLeaving) break;
                 leaving.push_back({*s,s->x,s->y});
             }
         }
@@ -412,11 +414,20 @@ public:
         targets.clear();
         std::vector<Shelf> next;
         for (auto &value:list) {
+            if (next.size()>=maxActive) break;
             auto r=value.toMap();
             auto id=r.value("addr").toString();
-            if (id.isEmpty()) continue;
-            auto &ptr=cache[id];
-            if (!ptr) ptr=std::make_shared<Surface>();
+            if (id.isEmpty() || id.size()>32) continue;
+            auto ptr=cache.value(id);
+            if (!ptr) {
+                if (size_t(cache.size())>=maxCached) {
+                    auto old=cache.begin();
+                    while (old!=cache.end() && old.value().use_count()>1) ++old;
+                    if (old!=cache.end()) cache.erase(old);
+                }
+                ptr=std::make_shared<Surface>();
+                if (size_t(cache.size())<maxCached) cache.insert(id,ptr);
+            }
             auto &s=*ptr;
             s.id=id;
             s.pinned=r.value("pinned").toBool();
@@ -463,6 +474,7 @@ public:
         // Slowly accumulating snow can reuse the previous textures.
         if (bankDirty || (piles && t-lastBankTime>=.25)) {
             crust.clear();
+            pixelsLeft=bankPixels;
             if (piles) {
                 drawBank(ground,0);
                 for (const auto &old:leaving) drawBank(old.state,0);

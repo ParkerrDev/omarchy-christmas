@@ -41,11 +41,30 @@ Item {
   FileView {
     id: settingsFile
     path: Quickshell.env("HOME") + "/.config/omarchy-christmas/settings.json"
+    preload: false
     watchChanges: true
     printErrors: false
-    onFileChanged: reload()
-    onLoaded: root.applySettings(text())
-    onLoadFailed: root.applySettings("")
+    onFileChanged: {
+      settingsDelay.restart()
+      watchChanges = false
+      watchChanges = true
+    }
+  }
+
+  Timer {
+    id: settingsDelay
+    interval: 120
+    onTriggered: {
+      if (reader.running) restart()
+      else reader.running = true
+    }
+  }
+  Process {
+    id: reader
+    running: true
+    command: ["timeout", "-k", "1", "3", "python3", "-IB", decodeURIComponent(String(Qt.resolvedUrl("settings.py")).slice(7))]
+    stdout: StdioCollector { id: document; waitForEnd: true }
+    onExited: function(code) { root.applySettings(code === 0 ? document.text : "") }
   }
 
   function applySettings(text) {
@@ -54,6 +73,7 @@ Item {
     if (text && text.length <= 16384) {
       try {
         let given = JSON.parse(text)
+        if (!given || typeof given !== "object" || Array.isArray(given)) given = {}
         for (let key in given) {
           if (!Object.prototype.hasOwnProperty.call(defaults, key)) continue
           if (typeof given[key] === "number" && !Number.isFinite(given[key])) continue

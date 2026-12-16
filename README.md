@@ -12,7 +12,7 @@ Snow settles on your windows and falls off when you move them. Keep your wallpap
 omarchy plugin add https://github.com/ParkerrDev/omarchy-christmas.git --enable
 ```
 
-Click the snowflake in the bar. The first time you start the snow, the plugin compiles its renderer locally. The hourglass disappears when it's ready.
+Click the snowflake in the bar. The first time you start the snow, the plugin compiles its renderer locally. The hourglass disappears when it's ready. If the compiler or Qt headers are missing, a lighter QML renderer keeps the snow falling without window piles or pointer effects.
 
 <details>
 <summary><a name="snow-theme-and-fireplace"></a><b>Snow, theme and fireplace</b></summary>
@@ -36,7 +36,7 @@ The silent video and a matching still come with the plugin. Omarchy plays the vi
 <details>
 <summary><a name="settings"></a><b>Settings</b></summary>
 
-To change the snowfall, create `~/.config/omarchy-christmas/settings.json`. Save edits while snow is falling. If you create the folder for the first time, switch the snow off and back on.
+Settings must be a regular file of at most 16 KiB. To change the snowfall, create `~/.config/omarchy-christmas/settings.json`. Save edits while snow is falling. If you create the folder for the first time, switch the snow off and back on.
 
 ```json
 {
@@ -92,9 +92,9 @@ omarchy-shell io.github.parkerrdev.christmas status
 <details>
 <summary><a name="dependencies"></a><b>Dependencies</b></summary>
 
-Tested on Omarchy 4.6 with Hyprland, Omarchy Shell, Quickshell and hardware-accelerated Qt Quick. The renderer builds from the included C++20 source. It needs GCC, pkgconf, qt6-base and qt6-declarative (Qt 6.10 or newer). The plugin also uses Python 3, Bash, coreutils, util-linux and libnotify. Omarchy handles video playback through OWE.
+Tested on Omarchy 4.6 with Hyprland, Omarchy Shell, Quickshell and hardware-accelerated Qt Quick. The full renderer builds from the included C++20 source. It needs GCC, pkgconf, qt6-base and qt6-declarative (Qt 6.10 or newer). The plugin also uses Python 3, Bash, coreutils, util-linux and libnotify. Omarchy handles video playback through OWE.
 
-The service runs in the shell process. It reads pointer position, window geometry and workspace changes from Hyprland. It estimates positions during workspace animations, so the snow can trail moving windows briefly. Everything runs locally.
+The service runs in the shell process. It reads pointer position, window geometry and workspace changes from Hyprland. It estimates positions during workspace animations, so the snow can trail moving windows briefly. Each output tracks up to 24 active windows and 12 departing windows, with 16 MiB for snow bank textures. Up to 96 window banks are cached across outputs. Everything runs locally.
 
 If the hourglass turns into a warning, run `bash ~/.config/omarchy/plugins/io.github.parkerrdev.christmas/snow/build` in a terminal to see compiler errors. If only the Christmas theme fails, check the theme folder for a name conflict.
 

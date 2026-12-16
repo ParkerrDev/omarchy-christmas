@@ -73,11 +73,13 @@ PanelWindow {
       if (!special && !Geometry.sameWorkspace(active, ipc.workspace)
           && !(ipc.pinned && ipc.monitor === monitor.id)) continue
       if ((Number(ipc.fullscreen) & 2) !== 0) fs = true
+      if (out.length >= 24) continue
       let addr = String(ipc.address || "").replace(/^0x/, "").toLowerCase()
       if (!addr) continue
       let x = +ipc.at[0], y = +ipc.at[1], w = +ipc.size[0], h = +ipc.size[1]
       if (focus && focus.addr === addr) { x = focus.x; y = focus.y; w = focus.w; h = focus.h }
-      if (!isFinite(x+y+w+h) || w < 8 || h < 8) continue
+      if (!isFinite(x+y+w+h) || w < 8 || h < 8 || w > 32768 || h > 32768) continue
+      if (x+w < originX || x > originX+width || y+h < originY || y > originY+height) continue
       let inset = Geometry.topInset(ipc, style)
       let z = (special ? -1000 : ipc.floating ? 0 : 1000) + Number(ipc.focusHistoryID || 0)
       out.push({addr:addr, x:x-originX, y:y-originY-inset, w:w, h:h+inset, z:z, pinned:!!ipc.pinned,
